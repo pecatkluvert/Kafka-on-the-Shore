@@ -65,7 +65,7 @@ window.KAFKA_DATA = {
       role: "Kepala Perpustakaan Komura",
       status: "Meninggal dengan tenang setelah berdamai",
       summary: "Perempuan anggun dan misterius yang di masa muda menyanyikan lagu populer 'Kafka on the Shore'. Ia hidup dengan setengah bayangannya yang hilang.",
-      arc: "Menjadi figur yang sangat dekat dengan Kafka sekaligus diduga kuat terkait dengan ibu kandungnya. Ia meminta Nakata membakar catatan pribadinya sebelum berpulang."
+      arc: "Menjadi figur yang sangat dekat dengan Kafka sekaligus diduga kuat terkait dengan ibu kandungnya. Ia meminta Nakata membakar catatan pribadi sebelum berpulang."
     },
     {
       id: "saeki-muda",
