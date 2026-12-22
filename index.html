@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jaringan Karakter & Timeline — Kafka on the Shore (Haruki Murakami)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Kafka on the Shore — Peta Jaringan & Timeline</h1>
+      <p>Visualisasi relasi 16 tokoh & dua alur paralel dalam novel karya Haruki Murakami (2002)</p>
+    </div>
+    <div class="controls">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Cari nama, peran, atau status..."
+        aria-label="Cari karakter"
+      />
+      <button id="resetViewBtn" type="button">Reset Posisi</button>
+    </div>
+  </header>
+
+  <nav id="factionFilters" class="filter-bar" aria-label="Filter faksi"></nav>
+
+  <main class="workspace">
+    <section class="graph-stage" aria-label="Graf jaringan karakter">
+      <svg id="networkSvg" role="img" aria-label="Graf interaktif relasi tokoh Kafka on the Shore"></svg>
+      <div class="hint">
+        Seret simpul untuk mengatur posisi · Gulir untuk zoom · Klik tokoh untuk detail · Klik peristiwa di Timeline untuk menyorot tokoh terkait
+      </div>
+    </section>
+
+    <aside class="detail-panel" aria-live="polite">
+      <div class="panel-tabs" role="tablist" aria-label="Navigasi panel">
+        <button id="tabDetail" class="tab-btn active" type="button" role="tab" aria-selected="true">
+          Detail Tokoh
+        </button>
+        <button id="tabTimeline" class="tab-btn" type="button" role="tab" aria-selected="false">
+          Timeline Novel
+        </button>
+      </div>
+
+      <div id="detailContent" class="tab-pane active">
+        <div class="empty-state">
+          <h2>Pilih salah satu tokoh</h2>
+          <p>Klik simpul pada graf atau cari nama di atas untuk membaca latar belakang, status, perjalanan cerita, serta daftar hubungannya dengan tokoh lain.</p>
+        </div>
+      </div>
+
+      <div id="timelineContent" class="tab-pane" hidden>
+        <p class="timeline-intro">
+          Novel ini terbagi menjadi dua alur paralel (bab ganjil mengikuti Kafka, bab genap mengikuti Nakata) yang perlahan saling terhubung di Takamatsu. Klik salah satu peristiwa untuk menyorot tokoh-tokoh yang terlibat di peta jaringan.
+        </p>
+        <ol id="timelineList" class="timeline-list"></ol>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
