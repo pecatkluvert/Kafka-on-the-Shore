@@ -24,6 +24,11 @@
   const timelineContent = document.getElementById("timelineContent");
   const timelineList = document.getElementById("timelineList");
 
+  const tooltipEl = document.createElement("div");
+  tooltipEl.className = "node-tooltip";
+  tooltipEl.setAttribute("role", "tooltip");
+  document.body.appendChild(tooltipEl);
+
   const activeFactions = new Set(factions.map((f) => f.id));
   let selectedId = nodeMap.has("kafka") ? "kafka" : nodes[0].id;
   let activeTimelineId = null;
@@ -56,6 +61,86 @@
 
   function endpointId(endpoint) {
     return typeof endpoint === "object" && endpoint !== null ? endpoint.id : endpoint;
+  }
+
+  function countRelations(nodeId) {
+    return links.filter(
+      (l) => endpointId(l.source) === nodeId || endpointId(l.target) === nodeId
+    ).length;
+  }
+
+  function positionTooltip(clientX, clientY) {
+    const offset = 14;
+    const rect = tooltipEl.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let left = clientX + offset;
+    let top = clientY + offset;
+
+    if (left + rect.width > vw - 12) {
+      left = clientX - rect.width - offset;
+    }
+    if (top + rect.height > vh - 12) {
+      top = clientY - rect.height - offset;
+    }
+
+    tooltipEl.style.left = `${Math.max(12, left)}px`;
+    tooltipEl.style.top = `${Math.max(12, top)}px`;
+  }
+
+  function showTooltip(event, node) {
+    if (!node || !isNodeVisible(node)) return;
+    const faction = getFactionInfo(node.faction);
+    const relCount = countRelations(node.id);
+
+    tooltipEl.innerHTML = "";
+
+    const topRow = document.createElement("div");
+    topRow.className = "tooltip-top";
+
+    const dot = document.createElement("span");
+    dot.className = "tooltip-dot";
+    dot.style.background = faction.color || fallbackColor;
+
+    const factionText = document.createElement("span");
+    factionText.className = "tooltip-faction";
+    factionText.textContent = faction.label;
+
+    topRow.append(dot, factionText);
+
+    const nameEl = document.createElement("h3");
+    nameEl.className = "tooltip-name";
+    nameEl.textContent = node.name || node.id;
+
+    const roleEl = document.createElement("p");
+    roleEl.className = "tooltip-role";
+    roleEl.textContent = node.role || "";
+
+    const statusEl = document.createElement("p");
+    statusEl.className = "tooltip-status";
+    statusEl.textContent = `Status: ${node.status || "-"}`;
+
+    const summaryEl = document.createElement("p");
+    summaryEl.className = "tooltip-summary";
+    summaryEl.textContent = node.summary || "";
+
+    const footerEl = document.createElement("div");
+    footerEl.className = "tooltip-footer";
+    footerEl.textContent = `${relCount} relasi langsung · Klik untuk detail lengkap`;
+
+    tooltipEl.append(topRow, nameEl, roleEl, statusEl, summaryEl, footerEl);
+    tooltipEl.classList.add("visible");
+    positionTooltip(event.clientX, event.clientY);
+  }
+
+  function moveTooltip(event) {
+    if (!tooltipEl.classList.contains("visible")) return;
+    positionTooltip(event.clientX, event.clientY);
+  }
+
+  function hideTooltip() {
+    tooltipEl.classList.remove("visible");
   }
 
   function buildClusterCenters(w, h) {
@@ -123,6 +208,7 @@
         } else {
           activeFactions.add(faction.id);
         }
+        hideTooltip();
         renderFilterChips();
         updateHighlight();
       });
@@ -200,8 +286,18 @@
     .attr("stroke", "#0f1318")
     .attr("stroke-width", 2)
     .style("cursor", "pointer")
+    .on("mouseenter", (event, d) => {
+      showTooltip(event, d);
+    })
+    .on("mousemove", (event) => {
+      moveTooltip(event);
+    })
+    .on("mouseleave", () => {
+      hideTooltip();
+    })
     .on("click", (_, d) => {
       if (!isNodeVisible(d)) return;
+      hideTooltip();
       activeTimelineId = null;
       timelineHighlightSet.clear();
       selectedId = d.id;
@@ -214,6 +310,7 @@
       d3.drag()
         .on("start", (event, d) => {
           if (!isNodeVisible(d)) return;
+          hideTooltip();
           if (!event.active) simulation.alphaTarget(0.28).restart();
           d.fx = d.x;
           d.fy = d.y;
@@ -516,6 +613,7 @@
   resetViewBtn.addEventListener("click", () => {
     activeTimelineId = null;
     timelineHighlightSet.clear();
+    hideTooltip();
     renderTimeline();
     const size = getSize();
     width = size.width;
