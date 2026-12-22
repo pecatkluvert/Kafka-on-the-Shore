@@ -6,6 +6,7 @@
   const timeline = Array.isArray(rawData.timeline) ? rawData.timeline : [];
 
   if (!window.d3 || nodes.length === 0) {
+    console.error("D3 atau data nodes tidak ditemukan!");
     return;
   }
 
@@ -24,6 +25,7 @@
   const timelineContent = document.getElementById("timelineContent");
   const timelineList = document.getElementById("timelineList");
 
+  // Pembuatan Tooltip Bubble di Body
   const tooltipEl = document.createElement("div");
   tooltipEl.className = "node-tooltip";
   tooltipEl.setAttribute("role", "tooltip");
@@ -43,7 +45,7 @@
   const nodeLabelLayer = viewport.append("g");
 
   const zoom = d3.zoom()
-    .scaleExtent([0.4, 2.8])
+    .scaleExtent([0.3, 3.0])
     .on("zoom", (event) => {
       viewport.attr("transform", event.transform);
     });
@@ -70,7 +72,7 @@
   }
 
   function positionTooltip(clientX, clientY) {
-    const offset = 14;
+    const offset = 16;
     const rect = tooltipEl.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -78,10 +80,10 @@
     let left = clientX + offset;
     let top = clientY + offset;
 
-    if (left + rect.width > vw - 12) {
+    if (left + rect.width > vw - 14) {
       left = clientX - rect.width - offset;
     }
-    if (top + rect.height > vh - 12) {
+    if (top + rect.height > vh - 14) {
       top = clientY - rect.height - offset;
     }
 
@@ -130,6 +132,8 @@
     footerEl.textContent = `${relCount} relasi langsung · Klik untuk detail lengkap`;
 
     tooltipEl.append(topRow, nameEl, roleEl, statusEl, summaryEl, footerEl);
+    
+    // Aktifkan visualisasi tooltip
     tooltipEl.classList.add("visible");
     positionTooltip(event.clientX, event.clientY);
   }
@@ -229,13 +233,13 @@
       "link",
       d3.forceLink(links)
         .id((d) => d.id)
-        .distance((l) => (isSameFactionLink(l) ? 78 : 175))
-        .strength((l) => (isSameFactionLink(l) ? 0.65 : 0.14))
+        .distance((l) => (isSameFactionLink(l) ? 80 : 180))
+        .strength((l) => (isSameFactionLink(l) ? 0.65 : 0.15))
     )
-    .force("charge", d3.forceManyBody().strength(-270))
-    .force("x", d3.forceX((d) => getClusterCenter(d.faction).x).strength(0.28))
-    .force("y", d3.forceY((d) => getClusterCenter(d.faction).y).strength(0.28))
-    .force("collide", d3.forceCollide().radius((d) => (d.importance || 12) + 20));
+    .force("charge", d3.forceManyBody().strength(-280))
+    .force("x", d3.forceX((d) => getClusterCenter(d.faction).x).strength(0.3))
+    .force("y", d3.forceY((d) => getClusterCenter(d.faction).y).strength(0.3))
+    .force("collide", d3.forceCollide().radius((d) => (d.importance || 12) + 22));
 
   const groupHulls = groupLayer
     .selectAll("g.cluster-group")
@@ -246,9 +250,9 @@
   groupHulls
     .append("circle")
     .attr("fill", (d) => d.color || fallbackColor)
-    .attr("fill-opacity", 0.06)
+    .attr("fill-opacity", 0.05)
     .attr("stroke", (d) => d.color || fallbackColor)
-    .attr("stroke-opacity", 0.28)
+    .attr("stroke-opacity", 0.3)
     .attr("stroke-width", 1.2)
     .attr("stroke-dasharray", "5,4");
 
@@ -295,7 +299,7 @@
     .on("mouseleave", () => {
       hideTooltip();
     })
-    .on("click", (_, d) => {
+    .on("click", (event, d) => {
       if (!isNodeVisible(d)) return;
       hideTooltip();
       activeTimelineId = null;
@@ -333,7 +337,8 @@
     .join("text")
     .attr("class", "node-label")
     .attr("text-anchor", "middle")
-    .attr("dy", (d) => (d.importance || 12) + 13)
+    .attr("dy", (d) => (d.importance || 12) + 14)
+    .style("pointer-events", "none") // Pointer events none agar tidak mengganggu hover circle
     .text((d) => d.name || d.id);
 
   function updateHighlight() {
@@ -620,8 +625,8 @@
     height = size.height;
     clusterCenters = buildClusterCenters(width, height);
     simulation
-      .force("x", d3.forceX((d) => getClusterCenter(d.faction).x).strength(0.28))
-      .force("y", d3.forceY((d) => getClusterCenter(d.faction).y).strength(0.28))
+      .force("x", d3.forceX((d) => getClusterCenter(d.faction).x).strength(0.3))
+      .force("y", d3.forceY((d) => getClusterCenter(d.faction).y).strength(0.3))
       .alpha(0.7)
       .restart();
     svg.transition().duration(350).call(zoom.transform, d3.zoomIdentity);
