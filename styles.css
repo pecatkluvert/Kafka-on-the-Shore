@@ -1,22 +1,470 @@
-/* Bubble tooltip saat hover node */
+/* Variabel Global & Tema Gelap */
+:root {
+  --bg-dark: #0b0f19;
+  --bg-surface: #131b2e;
+  --bg-card: #1e293b;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.15);
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text);
+  font-family: var(--font-family);
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header & Topbar */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+}
+
+.brand h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.brand p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+#searchInput {
+  background-color: #1e293b;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: #fff;
+  font-size: 0.85rem;
+  min-width: 260px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#searchInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+#resetViewBtn {
+  background-color: #1e293b;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+#resetViewBtn:hover {
+  background-color: #334155;
+  color: #fff;
+}
+
+/* Filter Faksi (Chips) */
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  padding: 10px 24px;
+  background-color: rgba(19, 27, 46, 0.6);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #1e293b;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip:hover {
+  border-color: #475569;
+  color: #fff;
+}
+
+.chip.active {
+  background-color: rgba(56, 189, 248, 0.1);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Workspace Grid */
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  overflow: hidden;
+}
+
+.graph-stage {
+  position: relative;
+  background-color: #090d16;
+  overflow: hidden;
+}
+
+#networkSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hint {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background-color: rgba(15, 23, 42, 0.8);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+/* Panel Detail & Tabs */
+.detail-panel {
+  background-color: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background-color: #0f172a;
+}
+
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  color: #fff;
+}
+
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background-color: rgba(56, 189, 248, 0.04);
+}
+
+.tab-pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--muted);
+  padding: 24px;
+}
+
+.empty-state h2 {
+  font-size: 1.1rem;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* Detail Content Styling */
+.badge-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.char-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.char-role {
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.section-title {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 18px 0 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 4px;
+}
+
+.detail-copy {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+/* Relasi List */
+.rel-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rel-item {
+  width: 100%;
+  text-align: left;
+  background-color: #1e293b;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.rel-item:hover {
+  background-color: #2d3748;
+  border-color: var(--accent);
+}
+
+.rel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.rel-tag {
+  font-size: 0.68rem;
+  color: var(--accent);
+  background-color: var(--accent-glow);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.rel-note {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Timeline List */
+.timeline-intro {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.timeline-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeline-item {
+  border-left: 2px solid var(--border);
+  padding-left: 14px;
+  position: relative;
+}
+
+.timeline-item.active {
+  border-left-color: #fbbf24;
+}
+
+.timeline-card {
+  width: 100%;
+  text-align: left;
+  background-color: #1e293b;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.2s;
+}
+
+.timeline-card:hover {
+  border-color: #475569;
+  background-color: #273549;
+}
+
+.timeline-item.active .timeline-card {
+  border-color: #fbbf24;
+  background-color: rgba(251, 191, 36, 0.08);
+}
+
+.timeline-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.timeline-part {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.timeline-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+
+.timeline-chars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mini-tag {
+  font-size: 0.65rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+/* Link label & Node label styling in SVG */
+.node-label {
+  font-size: 10px;
+  font-weight: 600;
+  fill: #e2e8f0;
+  pointer-events: none !important;
+}
+
+.link-label {
+  font-size: 8px;
+  fill: #94a3b8;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   BUBBLE TOOLTIP SAAT HOVER NODE (JAMINAN TAMPAK DI PALING ATAS)
+   ========================================================================== */
 .node-tooltip {
   position: fixed;
-  z-index: 50;
-  max-width: 300px;
-  padding: 10px 12px;
+  z-index: 99999 !important; /* Nilai z-index sangat tinggi agar tidak tertutup */
+  width: 290px;
+  max-width: 90vw;
+  padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(22, 27, 34, 0.96);
-  border: 1px solid var(--border);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-  color: var(--text);
-  pointer-events: none;
+  background: rgba(15, 23, 42, 0.98) !important;
+  border: 1px solid #334155;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  color: #f8fafc;
+  pointer-events: none !important; /* Agar kursor tidak "tersangkut" saat bergerak */
   opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.14s ease, transform 0.14s ease;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+  font-family: var(--font-family);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .node-tooltip.visible {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
 }
 
@@ -24,7 +472,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .tooltip-dot {
@@ -35,41 +483,46 @@
 }
 
 .tooltip-faction {
-  font-size: 0.72rem;
-  color: var(--muted);
+  font-size: 0.68rem;
+  color: #94a3b8;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .tooltip-name {
-  margin: 0;
-  font-size: 0.92rem;
+  margin: 0 0 3px 0;
+  font-size: 0.95rem;
   font-weight: 700;
+  color: #ffffff !important;
 }
 
 .tooltip-role {
-  margin: 2px 0 6px;
-  font-size: 0.77rem;
-  color: var(--muted);
+  margin: 0 0 6px 0;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  font-weight: 400;
 }
 
 .tooltip-status {
-  margin: 0 0 6px;
-  font-size: 0.75rem;
-  color: var(--accent);
-  font-weight: 500;
+  margin: 0 0 6px 0;
+  font-size: 0.74rem;
+  color: #38bdf8;
+  font-weight: 600;
 }
 
 .tooltip-summary {
   margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--text);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #e2e8f0;
 }
 
 .tooltip-footer {
-  margin-top: 7px;
+  margin-top: 8px;
   padding-top: 6px;
-  border-top: 1px solid var(--border);
-  font-size: 0.71rem;
-  color: var(--muted);
+  border-top: 1px solid #334155;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  font-style: italic;
 }
